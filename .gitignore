@@ -1,0 +1,5 @@
+bin/
+dist/
+tests/work/
+*.user
+.vs/
