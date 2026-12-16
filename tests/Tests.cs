@@ -47,7 +47,7 @@ namespace SwfToExe.Tests
             Run("自动编号命名", AutoRename);
             Run("设置往返", SettingsRoundTrip);
             Run("工程文件往返", ProjectRoundTrip);
-            Run("内核识别", KernelInspect);
+            Run("内置内核提取与去重", KernelBuiltIn);
             Run("超长路径转换", LongPath);
 
             Console.WriteLine();
@@ -93,9 +93,16 @@ namespace SwfToExe.Tests
             }
         }
 
+        private static string BuiltInKernel(string shortVersion)
+        {
+            foreach (KernelInfo kernel in KernelCatalog.BuiltIn())
+                if (kernel.ShortVersion == shortVersion) return kernel.Path;
+            throw new Exception("内置内核缺少版本 " + shortVersion);
+        }
+
         private static long ConvertSimple(string swf, string target)
         {
-            return Converter.ConvertFile(swf, Path(_root, "swf2exe_rebuild", "kernels", "flash-11.4-sa.exe"), target, null, CancellationToken.None);
+            return Converter.ConvertFile(swf, BuiltInKernel("11.4"), target, null, CancellationToken.None);
         }
 
         private static void ParityFws()
@@ -205,7 +212,7 @@ namespace SwfToExe.Tests
             original.Language = "zh-TW";
             original.Theme = "dark";
             original.OutputDir = Path(_work, "输出 目录");
-            original.KernelPath = Path(_root, "swf2exe_rebuild", "kernels", "flash-11.4-sa.exe");
+            original.KernelPath = BuiltInKernel("11.4");
             original.Recursive = true;
             original.Overwrite = "auto";
             original.LastInputDir = Path(_work, "最近 目录");
@@ -225,7 +232,7 @@ namespace SwfToExe.Tests
         {
             ProjectData data = new ProjectData();
             data.OutputDir = Path(_work, "工程 输出");
-            data.KernelPath = Path(_root, "swf2exe_rebuild", "kernels", "flash-32.0-sa.exe");
+            data.KernelPath = BuiltInKernel("32.0");
             data.Language = "en-US";
             data.Files.Add(Path(_work, "一 个.swf"));
             data.Files.Add(Path(_work, "二 个.swf"));
@@ -239,19 +246,30 @@ namespace SwfToExe.Tests
             Assert(loaded.Files.Count == 2 && loaded.Files[1] == data.Files[1], "files");
         }
 
-        private static void KernelInspect()
+        private static void KernelBuiltIn()
         {
-            KernelInfo sa = KernelCatalog.Inspect(Path(_root, "swf2exe_rebuild", "kernels", "flash-11.4-sa.exe"));
-            Assert(sa.HasTrailerMarker, "flash-11.4-sa.exe 未识别为可内嵌播放器");
-            Assert(sa.ShortVersion == "11.4", "flash-11.4-sa.exe 版本解析错误: " + sa.ShortVersion);
-            Assert(sa.DisplayName.Contains("flash-11.4-sa.exe"), "显示名缺少文件名");
+            List<KernelInfo> kernels = KernelCatalog.BuiltIn();
+            Assert(kernels.Count == 2, "内置内核数量错误: " + kernels.Count);
+            Assert(kernels[0].ShortVersion == "32.0", "第一个应为 32.0: " + kernels[0].ShortVersion);
+            Assert(kernels[1].ShortVersion == "11.4", "第二个应为 11.4: " + kernels[1].ShortVersion);
+            Assert(kernels[0].FileName == "flash-32.0-sa.exe", "32.0 文件名错误: " + kernels[0].FileName);
+            Assert(kernels[1].FileName == "flash-11.4-sa.exe", "11.4 文件名错误: " + kernels[1].FileName);
+            Assert(kernels[0].DisplayName.Contains("32.0"), "显示名缺少版本");
+            Assert(File.Exists(kernels[0].Path) && File.Exists(kernels[1].Path), "缓存文件未释放");
 
-            KernelInfo fp = KernelCatalog.Inspect(Path(_root, "swf2exe_rebuild", "kernels", "flash-32.0-sa.exe"));
-            Assert(fp.HasTrailerMarker, "flash-32.0-sa.exe 未识别");
-            Assert(fp.ShortVersion == "32.0", "32.0 版本解析错误: " + fp.ShortVersion);
+            long size32 = new FileInfo(kernels[0].Path).Length;
+            long size114 = new FileInfo(kernels[1].Path).Length;
+            Assert(size32 == 15469112, "32.0 内核长度错误: " + size32);
+            Assert(size114 == 8872368, "11.4 内核长度错误: " + size114);
 
-            List<KernelInfo> found = KernelCatalog.Discover(Path(_root, "swf2exe_rebuild"));
-            Assert(found.Count >= 2, "内核发现数量不足: " + found.Count);
+            List<KernelInfo> again = KernelCatalog.BuiltIn();
+            Assert(again[0].Path == kernels[0].Path && again[1].Path == kernels[1].Path, "重复调用未复用缓存路径");
+            Assert(KernelCatalog.IndexOf(kernels, kernels[0].Path) == 0, "内置路径匹配错误");
+            Assert(KernelCatalog.IndexOf(kernels, kernels[1].Path) == 1, "内置路径匹配错误");
+            Assert(KernelCatalog.IndexOf(kernels, Path(_work, "旧的 Lib", "SA.exe")) == 1, "旧 11.4 路径未迁移");
+            Assert(KernelCatalog.IndexOf(kernels, Path(_work, "旧的 Lib", "flashplayer_sa.exe")) == 0, "旧 32.0 路径未迁移");
+            Assert(KernelCatalog.IndexOf(kernels, Path(_work, "不存在.exe")) == -1, "未知路径应无匹配");
+            Assert(KernelCatalog.IndexOf(kernels, "") == -1, "空路径应无匹配");
         }
 
         private static void DeleteTree(string path)

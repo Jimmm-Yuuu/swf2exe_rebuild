@@ -2,7 +2,7 @@
 
 ## Adobe Flash Player 独立播放器
 
-`kernels\flash-11.4-sa.exe` 与 `kernels\flash-32.0-sa.exe` 是 Adobe Flash Player 的独立播放器（projector），分别对应 11.4 r402 与 32.0 r0。文件仅重命名，字节未修改：
+`kernels\flash-11.4-sa.exe` 与 `kernels\flash-32.0-sa.exe` 是 Adobe Flash Player 的独立播放器（projector），分别对应 11.4 r402 与 32.0 r0。文件仅重命名，字节未修改；构建时它们作为资源嵌入 `swf2exe_rebuild.exe`，运行时释放到 `%LOCALAPPDATA%\SwfToExe\kernels` 并校验 SHA-256。发行压缩包不单独包含 `kernels\` 目录。
 
 | 文件 | 版本 | 字节数 | SHA-256 |
 | --- | --- | --- | --- |

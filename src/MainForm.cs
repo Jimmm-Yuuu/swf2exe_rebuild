@@ -62,6 +62,7 @@ namespace SwfToExe.Ui
         private CancellationTokenSource _cts;        private bool _suppressLanguage;
         private bool _suppressKernel;
         private bool _suppressOverwrite;
+        private AppError _kernelLoadError;
 
         public MainForm(Settings settings)
         {
@@ -385,6 +386,12 @@ namespace SwfToExe.Ui
             base.OnShown(e);
             // 启动时不把焦点放在任何输入控件上，避免下拉框出现选中高亮
             ActiveControl = null;
+            if (_kernelLoadError != null)
+            {
+                AppError error = _kernelLoadError;
+                _kernelLoadError = null;
+                ShowError(error);
+            }
         }
 
         protected override void OnResize(EventArgs e)
@@ -450,46 +457,17 @@ namespace SwfToExe.Ui
         private void LoadKernels()
         {
             _kernels.Clear();
-            _kernels.AddRange(KernelCatalog.Discover(AppDomain.CurrentDomain.BaseDirectory));
-
-            string wanted = _settings.KernelPath;
-            int index = -1;
-            for (int i = 0; i < _kernels.Count; i++)
+            _kernelLoadError = null;
+            try
             {
-                if (string.Equals(_kernels[i].Path, wanted, StringComparison.OrdinalIgnoreCase)) { index = i; break; }
+                _kernels.AddRange(KernelCatalog.BuiltIn());
             }
-            if (index < 0 && !string.IsNullOrEmpty(wanted) && PathUtil.FileExists(wanted))
+            catch (AppError ex)
             {
-                try
-                {
-                    _kernels.Add(KernelCatalog.Inspect(wanted));
-                    index = _kernels.Count - 1;
-                }
-                catch (AppError)
-                {
-                    index = -1;
-                }
-            }
-            // 旧版路径失效时按原文件名迁移到对应版本的内核
-            if (index < 0 && !string.IsNullOrEmpty(wanted))
-            {
-                string wantedName = PathUtil.FileNameOf(wanted);
-                string prefer = null;
-                if (string.Equals(wantedName, "flashplayer_sa.exe", StringComparison.OrdinalIgnoreCase)) prefer = "32.0";
-                else if (string.Equals(wantedName, "SA.exe", StringComparison.OrdinalIgnoreCase)) prefer = "11.4";
-                if (prefer != null)
-                {
-                    for (int i = 0; i < _kernels.Count; i++)
-                    {
-                        if (string.Equals(_kernels[i].ShortVersion, prefer, StringComparison.Ordinal))
-                        {
-                            index = i;
-                            break;
-                        }
-                    }
-                }
+                _kernelLoadError = ex;
             }
 
+            int index = KernelCatalog.IndexOf(_kernels, _settings.KernelPath);
             RebuildKernelItems();
             _suppressKernel = true;
             if (index >= 0) _kernel.SelectedIndex = index;
@@ -503,8 +481,11 @@ namespace SwfToExe.Ui
         private void RebuildKernelItems()
         {
             _kernel.ClearItems();
-            foreach (KernelInfo info in _kernels) _kernel.AddItem(info.DisplayName);
-            _kernel.AddItem(L.T("kernel.custom"));
+            foreach (KernelInfo info in _kernels)
+            {
+                string key = info.ShortVersion == "11.4" ? "kernel.11Name" : info.ShortVersion == "32.0" ? "kernel.32Name" : null;
+                _kernel.AddItem(key == null ? info.DisplayName : L.T(key));
+            }
             if (_kernels.Count == 0)
             {
                 _kernel.InsertItem(0, L.T("kernel.none"));
@@ -515,68 +496,17 @@ namespace SwfToExe.Ui
         {
             if (_suppressKernel) return;
             int index = _kernel.SelectedIndex;
-            if (index < 0) return;
-            if (index == _kernel.ItemCount - 1)
+            if (index >= 0 && index < _kernels.Count)
             {
-                ChooseCustomKernel();
-                return;
+                _settings.KernelPath = _kernels[index].Path;
             }
-            int offset = _kernels.Count == 0 ? 1 : 0;
-            int real = index - offset;
-            if (real >= 0 && real < _kernels.Count)
-            {
-                _settings.KernelPath = _kernels[real].Path;
-            }
-        }
-
-        private void ChooseCustomKernel()
-        {
-            string[] files = FileDialogs.OpenFiles(Handle, L.T("filedlg.kernel"), L.T("filedlg.exe"), "*.exe", "");
-            if (files == null || files.Length == 0)
-            {
-                RestoreKernelSelection();
-                return;
-            }
-            try
-            {
-                KernelInfo info = KernelCatalog.Inspect(files[0]);
-                _kernels.Add(info);
-                _suppressKernel = true;
-                RebuildKernelItems();
-                _kernel.SelectedIndex = _kernels.Count - 1;
-                _settings.KernelPath = info.Path;
-            }
-            catch (AppError ex)
-            {
-                ShowError(ex);
-                RestoreKernelSelection();
-            }
-            finally
-            {
-                _suppressKernel = false;
-            }
-        }
-
-        private void RestoreKernelSelection()
-        {
-            _suppressKernel = true;
-            int index = 0;
-            for (int i = 0; i < _kernels.Count; i++)
-            {
-                if (string.Equals(_kernels[i].Path, _settings.KernelPath, StringComparison.OrdinalIgnoreCase)) { index = i; break; }
-            }
-            int offset = _kernels.Count == 0 ? 1 : 0;
-            _kernel.SelectedIndex = Math.Min(index + offset, _kernel.ItemCount - 1);
-            _suppressKernel = false;
         }
 
         private KernelInfo SelectedKernel()
         {
             int index = _kernel.SelectedIndex;
-            int offset = _kernels.Count == 0 ? 1 : 0;
-            int real = index - offset;
-            if (real < 0 || real >= _kernels.Count) return null;
-            return _kernels[real];
+            if (index < 0 || index >= _kernels.Count) return null;
+            return _kernels[index];
         }
 
         private void OnLanguageChanged(object sender, EventArgs e)
@@ -1040,10 +970,6 @@ namespace SwfToExe.Ui
             {
                 ShowError(new AppError("err.stubMissing", stub));
                 return;
-            }
-            if (!KernelCatalog.HasProjectorMarker(stub))
-            {
-                if (!MessageDialog.Confirm(Handle, DialogIcon.Warning, L.T("dialog.confirm"), L.T("msg.kernelNoSupport"), L.T("btn.ok"))) return;
             }
 
             string outputDir = PathUtil.Clean(_outputBox.Text);

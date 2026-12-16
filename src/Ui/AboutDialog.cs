@@ -100,13 +100,12 @@ namespace SwfToExe.Ui
         private AboutPage BuildKernels()
         {
             AboutPage page = NewPage(L.T("nav.kernels"));
-            page.AddSection(L.T("about.kernel11Name"));
+            page.AddSection(L.T("kernel.11Name"));
             page.AddBody(L.T("about.kernel11"));
-            page.AddSection(L.T("about.kernel32Name"));
+            page.AddSection(L.T("kernel.32Name"));
             page.AddBody(L.T("about.kernel32"));
-            page.AddSection(L.T("about.kernelCustomName"));
-            page.AddBody(L.T("about.kernelCustom"));
             page.AddDivider();
+            page.AddBody(L.T("about.kernelEmbedded"));
             page.AddBody(L.T("about.recommend"));
             return page;
         }
@@ -193,7 +192,7 @@ namespace SwfToExe.Ui
 
             using (SolidBrush brush = new SolidBrush(Theme.P.Text))
                 g.DrawString(L.T("about.title"), _headingFont, brush, pad, UiMetrics.S(16));
-            string version = L.F("about.version", "1.0.0");
+            string version = L.F("about.version", "1.1.0");
             int titleHeight = TextRenderer.MeasureText(L.T("about.title"), _headingFont).Height;
             TextRenderer.DrawText(g, version, _subFont, new Rectangle(pad, UiMetrics.S(16), ClientSize.Width - pad * 2, titleHeight), Theme.P.TextMuted,
                 TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);

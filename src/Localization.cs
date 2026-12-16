@@ -96,7 +96,6 @@ namespace SwfToExe
             T("btn.skip", "跳过", "略過", "Skip");
             T("btn.autoRename", "自动编号", "自動編號", "Auto rename");
             T("btn.applyAll", "应用到全部", "套用到全部", "Apply to all");
-            T("btn.chooseKernel", "选择…", "選擇…", "Choose…");
             T("btn.retry", "重试", "重試", "Retry");
 
             T("list.name", "文件", "檔案", "File");
@@ -170,8 +169,6 @@ namespace SwfToExe
             T("msg.ignored", "已忽略 {0} 个非 SWF 文件。", "已忽略 {0} 個非 SWF 檔案。", "Ignored {0} non-SWF file(s).");
             T("msg.missing", "有 {0} 个路径不存在，已忽略。", "有 {0} 個路徑不存在，已忽略。", "{0} path(s) no longer exist and were ignored.");
             T("msg.failedItem", "{0}：{1}", "{0}：{1}", "{0}: {1}");
-            T("msg.kernelMissing", "未找到播放器内核。请把播放器放在程序目录的 Lib 文件夹，或手动选择。", "找不到播放器核心。請把播放器放在程式目錄的 Lib 資料夾，或手動選擇。", "Player kernel not found. Put a player into the Lib folder next to this app, or choose one manually.");
-            T("msg.kernelNoSupport", "该文件可能不是 Flash 独立播放器（未找到内嵌 SWF 标记），生成结果可能无法播放。仍要使用吗？", "該檔案可能不是 Flash 獨立播放器（找不到內嵌 SWF 標記），產生結果可能無法播放。仍要使用嗎？", "This file may not be a Flash standalone player (embedded-SWF marker not found). The result may not play. Use it anyway?");
             T("msg.notSwf", "所选文件不是 SWF，已忽略。", "所選檔案不是 SWF，已忽略。", "The selected file is not a SWF and was ignored.");
             T("msg.outputMissing", "请先选择输出目录。", "請先選擇輸出目錄。", "Choose an output folder first.");
             T("msg.confirmClear", "清空列表中的 {0} 个文件？", "清空清單中的 {0} 個檔案？", "Remove all {0} files from the list?");
@@ -190,9 +187,9 @@ namespace SwfToExe
             T("about.kernel32", "15.5 MB · 2020 年最终版\n支持较新的 AS3 API、H.264 视频和安全修复，生成文件约大 6.6 MB。",
                 "15.5 MB · 2020 年最終版\n支援較新的 AS3 API、H.264 視訊與安全修正，產生檔案約大 6.6 MB。",
                 "15.5 MB · 2020 final build\nSupports newer AS3 APIs, H.264 video and security fixes; output is about 6.6 MB larger.");
-            T("about.kernelCustom", "选择任意 Flash 独立播放器 EXE。程序会检查文件末尾是否带 0xFA123456 标记。",
-                "選擇任意 Flash 獨立播放器 EXE。程式會檢查檔案末尾是否帶 0xFA123456 標記。",
-                "Pick any standalone Flash player EXE. The app checks for the 0xFA123456 trailer marker.");
+            T("about.kernelEmbedded", "两个内核都以资源形式嵌入 swf2exe_rebuild.exe。首次使用时释放并校验到 %LOCALAPPDATA%\\SwfToExe\\kernels，不需要单独的 kernels 文件夹。",
+                "兩個核心都以資源形式嵌入 swf2exe_rebuild.exe。首次使用時釋放並驗證到 %LOCALAPPDATA%\\SwfToExe\\kernels，不需要單獨的 kernels 資料夾。",
+                "Both kernels are embedded in swf2exe_rebuild.exe as resources, then extracted and verified to %LOCALAPPDATA%\\SwfToExe\\kernels on first use. No kernels folder is needed.");
 
             T("nav.overview", "概览", "概覽", "Overview");
             T("nav.format", "输出格式", "輸出格式", "Output");
@@ -210,18 +207,17 @@ namespace SwfToExe
             T("about.overviewBullets", "• 拖入文件或文件夹即可批量添加\n• 自动编号，默认不覆盖已有文件\n• 支持中文路径和超过 260 字符的长路径",
                 "• 拖入檔案或資料夾即可批量加入\n• 自動編號，預設不覆寫既有檔案\n• 支援中文路徑和超過 260 字元的長路徑",
                 "• Drop files or folders to add in bulk\n• Auto-renaming keeps existing files safe\n• Chinese paths and paths over 260 characters supported");
-            T("about.overviewKernel", "内置 11.4 和 32.0 两种播放器。内核决定兼容性和生成文件大小，详见「内核区别」。",
-                "內建 11.4 和 32.0 兩種播放器。核心決定相容性和產生檔案大小，詳見「核心區別」。",
-                "Ships with players 11.4 and 32.0. The kernel affects compatibility and output size — see Kernels.");
+            T("about.overviewKernel", "程序内置 11.4 和 32.0 两种播放器。内核决定兼容性和生成文件大小，详见「内核区别」。",
+                "程式內建 11.4 和 32.0 兩種播放器。核心決定相容性和產生檔案大小，詳見「核心區別」。",
+                "The app embeds players 11.4 and 32.0. The kernel affects compatibility and output size — see Kernels.");
             T("about.formatHow", "播放器启动时读取末尾 8 个字节：先校验 0xFA123456，再按长度定位前面的 SWF 并播放。",
                 "播放器啟動時讀取末尾 8 個位元組：先驗證 0xFA123456，再按長度定位前面的 SWF 並播放。",
                 "At startup the player reads the last 8 bytes: it checks 0xFA123456, then locates and plays the SWF that precedes it.");
             T("about.formatCompat", "生成文件可以脱离本程序和 Flash 独立运行。换播放器只需重新选择内核，SWF 不需要处理。",
                 "產生檔案可以脫離本程式和 Flash 獨立執行。換播放器只需重新選擇核心，SWF 不需要處理。",
                 "The result runs without this app or Flash. To change players, just pick another kernel; the SWF stays untouched.");
-            T("about.kernel11Name", "Flash Player 11.4 · kernels\\flash-11.4-sa.exe", "Flash Player 11.4 · kernels\\flash-11.4-sa.exe", "Flash Player 11.4 · kernels\\flash-11.4-sa.exe");
-            T("about.kernel32Name", "Flash Player 32.0 · kernels\\flash-32.0-sa.exe", "Flash Player 32.0 · kernels\\flash-32.0-sa.exe", "Flash Player 32.0 · kernels\\flash-32.0-sa.exe");
-            T("about.kernelCustomName", "自定义播放器", "自訂播放器", "Custom player");
+            T("kernel.32Name", "Flash Player 32.0 · 内置", "Flash Player 32.0 · 內建", "Flash Player 32.0 · built in");
+            T("kernel.11Name", "Flash Player 11.4 · 内置", "Flash Player 11.4 · 內建", "Flash Player 11.4 · built in");
             T("about.recommend", "先用 32.0；如果影片黑屏、按钮失灵或声音异常，再换 11.4。切换内核不需要重新添加文件。",
                 "先用 32.0；如果影片黑屏、按鈕失靈或聲音異常，再換 11.4。切換核心不需要重新加入檔案。",
                 "Start with 32.0; if a movie shows a black screen, dead buttons or broken audio, switch to 11.4. No need to re-add files.");
@@ -229,14 +225,14 @@ namespace SwfToExe
                 "清單取得焦點時可用方向鍵移動、Shift 連選、Ctrl 多選；雙擊一列可在檔案總管中定位。",
                 "With the list focused: arrow keys move, Shift extends, Ctrl toggles. Double-click a row to reveal it in Explorer.");
             T("about.filesTitle", "文件位置", "檔案位置", "Files");
-            T("about.files1", "程序：swf2exe_rebuild.exe，与 kernels、Output 位于同一目录",
-                "程式：swf2exe_rebuild.exe，與 kernels、Output 位於同一目錄",
-                "App: swf2exe_rebuild.exe, next to kernels and Output");
+            T("about.files1", "程序：swf2exe_rebuild.exe，与 Output 位于同一目录（内核已嵌入程序）",
+                "程式：swf2exe_rebuild.exe，與 Output 位於同一目錄（核心已嵌入程式）",
+                "App: swf2exe_rebuild.exe, next to Output (kernels are embedded)");
             T("about.files2", "设置：%LOCALAPPDATA%\\SwfToExe\\settings.ini", "設定：%LOCALAPPDATA%\\SwfToExe\\settings.ini", "Settings: %LOCALAPPDATA%\\SwfToExe\\settings.ini");
             T("about.files3", "输出：默认写入程序目录下的 Output 文件夹", "輸出：預設寫入程式目錄下的 Output 資料夾", "Output: the Output folder next to the app by default");
-            T("about.files4", "内核：kernels\\flash-11.4-sa.exe（11.4）、kernels\\flash-32.0-sa.exe（32.0）",
-                "核心：kernels\\flash-11.4-sa.exe（11.4）、kernels\\flash-32.0-sa.exe（32.0）",
-                "Kernels: kernels\\flash-11.4-sa.exe (11.4), kernels\\flash-32.0-sa.exe (32.0)");
+            T("about.files4", "内置内核缓存：%LOCALAPPDATA%\\SwfToExe\\kernels（自动释放并校验）",
+                "內建核心快取：%LOCALAPPDATA%\\SwfToExe\\kernels（自動釋放並驗證）",
+                "Built-in kernel cache: %LOCALAPPDATA%\\SwfToExe\\kernels (extracted and verified automatically)");
             T("about.keysTitle", "快捷键", "快速鍵", "Shortcuts");
             T("about.keys", "Ctrl+O　　添加文件\nCtrl+Shift+O　　添加文件夹\nCtrl+V　　粘贴路径或文件\nCtrl+A　　全选\nDelete　　移除所选\nF5　　开始转换\nEsc　　取消转换\nCtrl+T　　切换深色 / 浅色",
                 "Ctrl+O　　加入檔案\nCtrl+Shift+O　　加入資料夾\nCtrl+V　　貼上路徑或檔案\nCtrl+A　　全選\nDelete　　移除所選\nF5　　開始轉換\nEsc　　取消轉換\nCtrl+T　　切換深色 / 淺色",
@@ -262,6 +258,9 @@ namespace SwfToExe
 
             T("err.stubMissing", "找不到播放器内核：{0}", "找不到播放器核心：{0}", "Player kernel not found: {0}");
             T("err.stubInvalid", "播放器内核无效：{0}", "播放器核心無效：{0}", "Invalid player kernel: {0}");
+            T("err.kernelBuiltInMissing", "应用内置内核缺失：{0}", "程式內建核心遺失：{0}", "Built-in kernel is missing: {0}");
+            T("err.kernelBuiltInInvalid", "内置内核校验失败：{0}", "內建核心驗證失敗：{0}", "Built-in kernel failed verification: {0}");
+            T("err.kernelExtract", "无法释放内置内核：{0}", "無法釋放內建核心：{0}", "Cannot extract the built-in kernel: {0}");
             T("err.notSwf", "不是有效的 SWF 文件：{0}", "不是有效的 SWF 檔案：{0}", "Not a valid SWF file: {0}");
             T("err.swfTooShort", "文件太小，不是有效的 SWF：{0}", "檔案太小，不是有效的 SWF：{0}", "File is too small to be a SWF: {0}");
             T("err.swfTooLarge", "SWF 超过 4 GB，无法打包：{0}", "SWF 超過 4 GB，無法封裝：{0}", "SWF exceeds 4 GB and cannot be packaged: {0}");
@@ -276,12 +275,10 @@ namespace SwfToExe
             T("err.unknown", "发生未知错误", "發生未知錯誤", "An unknown error occurred");
 
             T("filedlg.swf", "Flash 影片 (*.swf)", "Flash 影片 (*.swf)", "Flash movies (*.swf)");
-            T("filedlg.exe", "程序 (*.exe)", "程式 (*.exe)", "Programs (*.exe)");
             T("filedlg.all", "所有文件 (*.*)", "所有檔案 (*.*)", "All files (*.*)");
             T("filedlg.pickFiles", "选择 SWF 文件", "選擇 SWF 檔案", "Select SWF files");
             T("filedlg.pickFolder", "选择文件夹", "選擇資料夾", "Select a folder");
             T("filedlg.outputFolder", "选择输出目录", "選擇輸出目錄", "Select the output folder");
-            T("filedlg.kernel", "选择播放器内核", "選擇播放器核心", "Select a player kernel");
             T("filedlg.projectOpen", "打开项目", "開啟專案", "Open project");
             T("filedlg.projectSave", "保存项目", "儲存專案", "Save project");
             T("filedlg.projectFilter", "SWF 转 EXE 项目 (*.swf2exe)", "SWF 轉 EXE 專案 (*.swf2exe)", "SWF to EXE project (*.swf2exe)");
@@ -291,8 +288,7 @@ namespace SwfToExe
             T("menu.copyPath", "复制路径", "複製路徑", "Copy path");
             T("menu.remove", "移除", "移除", "Remove");
 
-            T("kernel.custom", "自定义…", "自訂…", "Custom…");
-            T("kernel.none", "未找到播放器内核", "找不到播放器核心", "No player kernel found");
+            T("kernel.none", "内置播放器内核不可用", "內建播放器核心無法使用", "Built-in player kernels are unavailable");
             T("kernel.item", "{0} · {1}", "{0} · {1}", "{0} · {1}");
 
             T("project.empty", "项目中没有可用的 SWF 文件。", "專案中沒有可用的 SWF 檔案。", "The project contains no SWF files.");

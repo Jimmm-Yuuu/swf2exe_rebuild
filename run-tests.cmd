@@ -9,6 +9,8 @@ set "SRC=%~dp0src"
 set "BIN=%~dp0bin"
 if not exist "%BIN%" mkdir "%BIN%"
 "%CSC%" /nologo /codepage:65001 /target:exe /platform:anycpu /optimize+ /langversion:5 ^
+ /resource:"%~dp0kernels\flash-32.0-sa.exe",kernels.flash-32.0-sa.exe ^
+ /resource:"%~dp0kernels\flash-11.4-sa.exe",kernels.flash-11.4-sa.exe ^
  /out:"%BIN%\tests.exe" ^
  /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll ^
  "%SRC%\Core\*.cs" "%~dp0tests\Tests.cs"

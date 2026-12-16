@@ -79,6 +79,14 @@ internal static class UiFlow
             };
             closer.Start();
 
+            List<KernelInfo> kernels = (List<KernelInfo>)Field(form, "_kernels");
+            Check(kernels.Count == 2, "内核下拉应只有两个内置项，实际 " + kernels.Count);
+            Check(kernels[0].ShortVersion == "32.0" && kernels[1].ShortVersion == "11.4", "内置内核顺序或版本错误");
+            Check(File.Exists(kernels[0].Path) && File.Exists(kernels[1].Path), "内置内核未释放到缓存目录");
+            ModernSelect kernelSelect = (ModernSelect)Field(form, "_kernel");
+            Check(kernelSelect.SelectedIndex == 1, "旧 Lib\\SA.exe 应迁移到内置 11.4，实际索引 " + kernelSelect.SelectedIndex);
+            Check(kernelSelect.SelectedText.Contains("内置"), "内核下拉应标明内置，实际 " + kernelSelect.SelectedText);
+
             FileListView list = (FileListView)Field(form, "_list");
             MethodInfo addPaths = Method(form, "AddPaths");
             MethodInfo convert = Method(form, "ConvertIndexes");

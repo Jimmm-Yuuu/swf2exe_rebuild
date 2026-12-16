@@ -58,14 +58,13 @@ namespace SwfToExe
         }
     }
 
-    // 无界面模式：SwfToExe.exe --out <目录> [--stub <播放器>] [--recursive] <swf|文件夹>...
+    // 无界面模式：swf2exe_rebuild.exe --out <目录> [--recursive] <swf|文件夹>...
     internal static class Cli
     {
         public static int Run(string[] args, Settings settings)
         {
             List<string> inputs = new List<string>();
             string outputDir = settings.OutputDir;
-            string kernelPath = settings.KernelPath;
             bool recursive = settings.Recursive;
 
             if (args.Length > 0 && IsHelp(args[0]))
@@ -82,12 +81,6 @@ namespace SwfToExe
                 {
                     if (i + 1 >= args.Length) return UsageError("--out 缺少目录参数");
                     outputDir = args[++i];
-                    continue;
-                }
-                if (arg.Equals("--stub", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (i + 1 >= args.Length) return UsageError("--stub 缺少播放器路径");
-                    kernelPath = args[++i];
                     continue;
                 }
                 if (arg.Equals("--recursive", StringComparison.OrdinalIgnoreCase))
@@ -108,16 +101,18 @@ namespace SwfToExe
             Win32.AttachParentConsole();
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             if (string.IsNullOrEmpty(outputDir)) outputDir = PathUtil.Combine(baseDir, "Output");
-            if (string.IsNullOrEmpty(kernelPath))
+            List<KernelInfo> kernels;
+            try
             {
-                List<KernelInfo> kernels = KernelCatalog.Discover(baseDir);
-                if (kernels.Count == 0)
-                {
-                    Console.Error.WriteLine(L.T("msg.kernelMissing"));
-                    return 2;
-                }
-                kernelPath = kernels[0].Path;
+                kernels = KernelCatalog.BuiltIn();
             }
+            catch (AppError error)
+            {
+                Console.Error.WriteLine(L.F(error.Key, error.Args));
+                return 2;
+            }
+            int kernelIndex = KernelCatalog.IndexOf(kernels, settings.KernelPath);
+            string kernelPath = kernels[kernelIndex < 0 ? 0 : kernelIndex].Path;
 
             CollectResult collected = FileDropCollector.Collect(inputs, recursive);
             if (collected.Files.Count == 0)
@@ -162,15 +157,15 @@ namespace SwfToExe
 
         private static void PrintUsage()
         {
-            Console.Out.WriteLine("SwfToExe 1.0 - 把 SWF 打包成独立 EXE");
+            Console.Out.WriteLine("swf2exe_rebuild 1.1.0 - 把 SWF 打包成独立 EXE");
             Console.Out.WriteLine("用法：");
             Console.Out.WriteLine("  swf2exe_rebuild.exe                       打开图形界面");
             Console.Out.WriteLine("  swf2exe_rebuild.exe [选项] <文件或文件夹>...");
             Console.Out.WriteLine("选项：");
             Console.Out.WriteLine("  --out <目录>     输出目录，默认 <程序目录>\\Output");
-            Console.Out.WriteLine("  --stub <exe>     播放器内核，默认 kernels\\flash-32.0-sa.exe");
             Console.Out.WriteLine("  --recursive      递归处理文件夹中的 SWF");
             Console.Out.WriteLine("  -h, --help       显示本帮助");
+            Console.Out.WriteLine("播放器内核内置于程序，按界面选择的 11.4 或 32.0 使用，默认 32.0。");
             Console.Out.WriteLine("同名输出文件存在时自动编号，不覆盖。");
         }
     }

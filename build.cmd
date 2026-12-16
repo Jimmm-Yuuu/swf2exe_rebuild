@@ -8,6 +8,8 @@ if not exist "%CSC%" (
 set "SRC=%~dp0src"
 "%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /langversion:5 ^
  /win32manifest:"%SRC%\assets\app.manifest" /win32icon:"%SRC%\assets\app.ico" ^
+ /resource:"%~dp0kernels\flash-32.0-sa.exe",kernels.flash-32.0-sa.exe ^
+ /resource:"%~dp0kernels\flash-11.4-sa.exe",kernels.flash-11.4-sa.exe ^
  /out:"%~dp0swf2exe_rebuild.exe" ^
  /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll ^
  "%SRC%\Program.cs" "%SRC%\MainForm.cs" "%SRC%\Theme.cs" "%SRC%\Localization.cs" ^
